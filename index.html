@@ -143,7 +143,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 20px 4
 <script>
 // ===== SETTINGS =====
 // On GitHub Pages the repo is detected automatically from the address.
-const REPO = "mavedibili24/anime-wallpapers-4k"; // repo whose latest Release holds the APK (must be Public)
+const REPO = "mavedibili24/anime-wallpapers-4k"; // backup: repo whose latest Release holds the APK (must be Public)
 
 // Your wallpapers: n = name, s = picture file inside the "walls" folder.
 // To add more: embed the picture as base64 and add a line like {n:"Name", c:"Category", s:"data:image/jpeg;base64,..."},
@@ -165,16 +165,19 @@ const PHOTOS = [
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
-// Download button: finds the .apk in the latest Release automatically
+// Download button: finds the .apk by itself.
+// 1) an .apk uploaded in this site's repo (any name)  2) latest Release of REPO  3) the Release page
+const SITE_REPO = location.hostname.endsWith(".github.io")
+  ? location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || location.hostname)
+  : "mavedibili24/animewalls-site";
 const setDl = u => $$("[data-dl]").forEach(a => a.href = u);
-setDl("https://github.com/" + REPO + "/releases/latest"); // fallback: opens the release page
-fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
-  .then(r => r.json())
-  .then(d => {
-    const f = (d.assets || []).find(x => /\.apk$/i.test(x.name));
-    if (f) setDl(f.browser_download_url);
-  })
-  .catch(() => {});
+const api = p => fetch("https://api.github.com/repos/" + p).then(r => { if (!r.ok) throw 0; return r.json(); });
+setDl("https://github.com/" + REPO + "/releases/latest");
+api(SITE_REPO + "/contents/")
+  .then(l => { const f = l.find(x => /\.apk$/i.test(x.name)); if (!f) throw 0; setDl(encodeURI(f.name)); })
+  .catch(() => api(REPO + "/releases/latest")
+    .then(d => { const f = (d.assets || []).find(x => /\.apk$/i.test(x.name)); if (f) setDl(f.browser_download_url); })
+    .catch(() => {}));
 
 // Logo as favicon + banner
 $("#fav").href = $("#logo").src;
