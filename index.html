@@ -147,14 +147,19 @@ let REPO = "YOUR-USERNAME/YOUR-SITE-REPO"; // only needed if hosted somewhere el
 const APK = "AnimeWallpapers4K.apk";        // exact file name you upload to the Release
 
 // Your wallpapers: n = name, s = picture file inside the "walls" folder.
-// To add more: upload the picture to walls/ and add a line like {n:"Name", s:"walls/7.jpg"},
+// To add more: upload the picture to walls/ and add a line like {n:"Name", c:"Category", s:"walls/12.jpg"},
 const PHOTOS = [
-  {n:"Krishna Flute", s:"walls/1.jpg"},
-  {n:"Wallpaper 2", s:"walls/2.jpg"},
-  {n:"Wallpaper 3", s:"walls/3.jpg"},
-  {n:"Wallpaper 4", s:"walls/4.jpg"},
-  {n:"Wallpaper 5", s:"walls/5.jpg"},
-  {n:"Wallpaper 6", s:"walls/6.jpg"}
+  {n:"Dark Mountain", c:"Nature", s:"walls/1.jpg"},
+  {n:"Sun & Mountain", c:"Nature", s:"walls/2.jpg"},
+  {n:"Spider-Man", c:"Movies", s:"walls/3.jpg"},
+  {n:"Black Hole", c:"Space", s:"walls/4.jpg"},
+  {n:"Sun Halo", c:"Art", s:"walls/5.jpg"},
+  {n:"Hanuman", c:"Spiritual", s:"walls/6.jpg"},
+  {n:"Why Not Me", c:"Quotes", s:"walls/7.jpg"},
+  {n:"BMW", c:"Cars", s:"walls/8.jpg"},
+  {n:"Shiva", c:"Spiritual", s:"walls/9.jpg"},
+  {n:"Krishna Flute", c:"Spiritual", s:"walls/10.jpg"},
+  {n:"Krishna Chakra", c:"Spiritual", s:"walls/11.jpg"}
 ];
 // ====================
 
@@ -196,8 +201,9 @@ function fill(id, list) {
   [...list, ...list].forEach((p, i) => {
     const b = document.createElement("button");
     b.className = "c";
-    b.innerHTML = '<span class="badge">4K</span><span class="cap"><b></b>Anime</span>';
+    b.innerHTML = '<span class="badge">4K</span><span class="cap"><b></b></span>';
     b.querySelector("b").textContent = p.n;
+    b.querySelector(".cap").append(p.c || "");
     b.prepend(pic(p, i));
     b.onclick = () => openPrev(p, i);
     t.append(b);
