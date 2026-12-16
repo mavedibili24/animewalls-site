@@ -143,8 +143,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 20px 4
 <script>
 // ===== SETTINGS =====
 // On GitHub Pages the repo is detected automatically from the address.
-let REPO = "mavedibili24/animewalls-site"; // only needed if hosted somewhere else
-const APK = "AnimeWallpapers4K.apk";        // exact file name you upload to the Release
+const REPO = "mavedibili24/anime-wallpapers-4k"; // repo whose latest Release holds the APK (must be Public)
 
 // Your wallpapers: n = name, s = picture file inside the "walls" folder.
 // To add more: embed the picture as base64 and add a line like {n:"Name", c:"Category", s:"data:image/jpeg;base64,..."},
@@ -166,13 +165,16 @@ const PHOTOS = [
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
-// Download link from the latest GitHub Release
-if (location.hostname.endsWith(".github.io")) {
-  const repo = location.pathname.split("/")[1] || location.hostname;
-  REPO = location.hostname.split(".")[0] + "/" + repo;
-}
-const apkUrl = "https://github.com/" + REPO + "/releases/latest/download/" + APK;
-$$("[data-dl]").forEach(a => a.href = apkUrl);
+// Download button: finds the .apk in the latest Release automatically
+const setDl = u => $$("[data-dl]").forEach(a => a.href = u);
+setDl("https://github.com/" + REPO + "/releases/latest"); // fallback: opens the release page
+fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
+  .then(r => r.json())
+  .then(d => {
+    const f = (d.assets || []).find(x => /\.apk$/i.test(x.name));
+    if (f) setDl(f.browser_download_url);
+  })
+  .catch(() => {});
 
 // Logo as favicon + banner
 $("#fav").href = $("#logo").src;
